@@ -83,6 +83,5 @@ python $SKILL_DIR/scripts/char_ops.py extract-batch \
 
 ## 📖 More Info
 
-- Detailed workflows: `reference/WORKFLOWS.md`
+- Practical examples: `reference/EXAMPLES.md`
 - API reference: `reference/API_REFERENCE.md`
-- Examples: `reference/EXAMPLES.md`
