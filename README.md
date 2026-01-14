@@ -17,7 +17,7 @@ Perfect for test code generation where precise character positioning matters.
 
 LLMs generate text token-by-token and struggle with exact character counting. When generating test code with specific length requirements or validating string positions, you need precise index-based tools. This MCP server solves that problem.
 
-## ✨ Features (12 Tools)
+## ✨ Features (11 Tools)
 
 ### 🔍 Character & Substring Finding (4 tools)
 - `find_nth_char` - Find nth occurrence of a character
@@ -33,13 +33,12 @@ LLMs generate text token-by-token and struggle with exact character counting. Wh
 - `delete_range` - Delete characters in range
 - `replace_range` - Replace range with new text
 
-### 🛠️ Utilities (3 tools)
-- `find_regex_matches` - Find regex pattern matches with positions
+### 🛠️ Utilities (2 tools)
 - `extract_between_markers` - Extract text between two markers
 - `count_chars` - Character statistics (total, letters, digits, etc.)
 
 ### 📦 Batch Processing (1 tool)
-- `extract_substrings` - Extract one or more substrings (unified tool)
+- `extract_substrings` - Extract multiple substrings by index ranges
 
 ## 🚀 Installation
 
@@ -77,7 +76,7 @@ python .claude/skills/char-index-skill/scripts/char_ops.py count \
 
 **Skill Features:**
 - ✅ Lightweight (~5KB, <5k tokens when loaded)
-- ✅ 12 operations covering all use cases
+- ✅ 11 operations covering all use cases
 - ✅ Comprehensive documentation and examples
 - ✅ Works offline, no external dependencies
 - ✅ JSON output for easy parsing
@@ -88,7 +87,7 @@ See [`.claude/skills/char-index-skill/SKILL.md`](.claude/skills/char-index-skill
 
 ### Option B: MCP Server (For External Integrations)
 
-The **MCP Server** provides the same 12 operations as protocol-level tools for integration with Claude Desktop, Cursor, and other MCP clients.
+The **MCP Server** provides the same 11 operations as protocol-level tools for integration with Claude Desktop, Cursor, and other MCP clients.
 
 #### Installation
 
@@ -239,16 +238,6 @@ extract_substrings("hello world", [
 # ]
 ```
 
-### Pattern Matching
-```python
-# Find all numbers with their positions
-find_regex_matches("test123abc456", r"\d+")
-# Returns: [
-#   {"start": 4, "end": 7, "match": "123"},
-#   {"start": 10, "end": 13, "match": "456"}
-# ]
-```
-
 ### Extracting Text
 ```python
 # Extract content between markers
@@ -262,6 +251,35 @@ extract_between_markers("start[content]end", "[", "]", 1)
 # }
 ```
 
+## 🏗️ Architecture
+
+This project implements a **single source of truth** architecture to ensure consistency between the Claude Skill and MCP Server:
+
+```
+.claude/skills/char-index-skill/
+└── scripts/
+    └── char_ops.py          # Single source of truth (11 operations)
+         ↑
+         │ (imports via sys.path)
+         │
+char_index_mcp/
+└── server.py                # MCP wrapper (FastMCP decorators)
+```
+
+**Key Design Principles:**
+- ✅ **No code duplication** - All operations implemented once in `char_ops.py`
+- ✅ **Automatic consistency** - MCP server imports from Skills implementation
+- ✅ **Easy maintenance** - Update one place, both Skill and MCP benefit
+- ✅ **Independent testing** - Unit tests for Skills, integration tests for MCP wrapper
+
+The MCP server (`char_index_mcp/server.py`) is a thin wrapper that:
+1. Adds `.claude/skills/char-index-skill/scripts/` to Python path
+2. Imports all operations from `char_ops.py`
+3. Wraps them with FastMCP `@mcp.tool()` decorators
+4. Provides protocol-level access for MCP clients
+
+This architecture ensures that the Skills implementation remains dependency-free (Python stdlib only) while the MCP server can use the `mcp` library for protocol support.
+
 ## 🧪 Development
 
 ```bash
@@ -272,20 +290,23 @@ cd char-index-mcp
 # Install in development mode
 pip install -e ".[dev]"
 
-# Run tests
+# Run tests (40 tests: 32 unit tests + 8 integration tests)
 pytest
 
 # Run with coverage
 pytest --cov=char_index_mcp --cov-report=term-missing
 ```
 
+**Test Structure:**
+- `tests/test_skills.py` - Unit tests for Skills implementation (32 tests)
+- `tests/test_mcp_server.py` - Integration tests for MCP wrapper (8 tests)
+
 ## 🎯 Use Cases
 
 1. **Test Code Generation**: Generate strings with exact character counts
 2. **Data Processing**: Split/extract data at precise positions
 3. **Text Formatting**: Insert/delete/replace at specific indices
-4. **Pattern Analysis**: Find and extract pattern matches with positions
-5. **LLM Response Parsing**: Extract content between XML tags by position
+4. **LLM Response Parsing**: Extract content between XML tags by position
 
 ## 📝 Example: Test Code Generation
 
