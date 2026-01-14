@@ -1,12 +1,23 @@
 """
-Test correctness of string manipulation operations.
+Test Skills implementation correctness.
 
-This test suite verifies that operations produce correct results
-according to their specifications.
+This test suite directly tests the Skills implementation to ensure
+all operations produce correct results according to their specifications.
+
+These are unit tests for the single source of truth: char_ops.py
 """
 
+import sys
+import os
+from pathlib import Path
 import pytest
-from char_index_mcp.server import (
+
+# Add Skills script to path
+skills_path = Path(__file__).parent.parent / '.claude' / 'skills' / 'char-index-skill' / 'scripts'
+sys.path.insert(0, str(skills_path))
+
+# Import Skills implementation directly
+from char_ops import (
     find_nth_char,
     find_all_char_indices,
     find_nth_substring,
