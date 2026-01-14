@@ -38,7 +38,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["char_index_mcp"]
+packages = ["char_index_mcp", ".claude"]
 
 [tool.uv]
 dev-dependencies = [
