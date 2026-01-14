@@ -84,4 +84,4 @@ python $SKILL_DIR/scripts/char_ops.py extract-batch \
 ## 📖 More Info
 
 - Practical examples: `reference/EXAMPLES.md`
-- API reference: `reference/API_REFERENCE.md`
+- Command help: `python $SKILL_DIR/scripts/char_ops.py --help`
