@@ -1,8 +1,16 @@
 """
-Test consistency between MCP server and Skills implementations.
+Test MCP wrapper correctness.
 
-This test suite verifies that both implementations produce identical results
-for the same inputs across all 12 operations.
+This test suite verifies that MCP server wrappers correctly delegate to
+the Skills implementation. Since the MCP server now imports and wraps
+the Skills functions, these tests ensure:
+
+1. Wrappers correctly call the underlying Skills functions
+2. Parameters are passed through without modification
+3. Return values are not altered
+
+This is critical because any bugs in the wrapper layer would break the
+MCP server even though the Skills implementation is correct.
 """
 
 import sys
@@ -44,11 +52,11 @@ from char_ops import (
 )
 
 
-class TestFindingConsistency:
-    """Test consistency of finding & locating operations."""
+class TestFindingWrappers:
+    """Test MCP wrappers for finding & locating operations."""
 
-    def test_find_nth_char_consistency(self):
-        """Verify find_nth_char returns identical results."""
+    def test_find_nth_char_wrapper(self):
+        """Verify MCP wrapper correctly delegates find_nth_char to Skills implementation."""
         test_cases = [
             ("hello world", "l", 1),
             ("hello world", "l", 2),
@@ -63,9 +71,9 @@ class TestFindingConsistency:
             mcp_result = mcp_find_nth_char(text, char, n)
             skill_result = skill_find_nth_char(text, char, n)
             assert mcp_result == skill_result, \
-                f"Mismatch for find_nth_char({text!r}, {char!r}, {n}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for find_nth_char({text!r}, {char!r}, {n}): MCP={mcp_result}, Skill={skill_result}"
 
-    def test_find_all_char_indices_consistency(self):
+    def test_find_all_char_indices_wrapper(self):
         """Verify find_all_char_indices returns identical results."""
         test_cases = [
             ("hello world", "l"),
@@ -79,9 +87,9 @@ class TestFindingConsistency:
             mcp_result = mcp_find_all_char_indices(text, char)
             skill_result = skill_find_all_char_indices(text, char)
             assert mcp_result == skill_result, \
-                f"Mismatch for find_all_char_indices({text!r}, {char!r}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for find_all_char_indices({text!r}, {char!r}): MCP={mcp_result}, Skill={skill_result}"
 
-    def test_find_nth_substring_consistency(self):
+    def test_find_nth_substring_wrapper(self):
         """Verify find_nth_substring returns identical results."""
         test_cases = [
             ("hello hello world", "hello", 1),
@@ -95,9 +103,9 @@ class TestFindingConsistency:
             mcp_result = mcp_find_nth_substring(text, substring, n)
             skill_result = skill_find_nth_substring(text, substring, n)
             assert mcp_result == skill_result, \
-                f"Mismatch for find_nth_substring({text!r}, {substring!r}, {n}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for find_nth_substring({text!r}, {substring!r}, {n}): MCP={mcp_result}, Skill={skill_result}"
 
-    def test_find_all_substring_indices_consistency(self):
+    def test_find_all_substring_indices_wrapper(self):
         """Verify find_all_substring_indices returns identical results."""
         test_cases = [
             ("hello hello world", "hello"),
@@ -111,13 +119,13 @@ class TestFindingConsistency:
             mcp_result = mcp_find_all_substring_indices(text, substring)
             skill_result = skill_find_all_substring_indices(text, substring)
             assert mcp_result == skill_result, \
-                f"Mismatch for find_all_substring_indices({text!r}, {substring!r}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for find_all_substring_indices({text!r}, {substring!r}): MCP={mcp_result}, Skill={skill_result}"
 
 
-class TestSplittingConsistency:
+class TestSplittingWrappers:
     """Test consistency of splitting & extraction operations."""
 
-    def test_split_at_indices_consistency(self):
+    def test_split_at_indices_wrapper(self):
         """Verify split_at_indices returns identical results."""
         test_cases = [
             ("hello world", [2, 5, 8]),
@@ -131,9 +139,9 @@ class TestSplittingConsistency:
             mcp_result = mcp_split_at_indices(text, indices)
             skill_result = skill_split_at_indices(text, indices)
             assert mcp_result == skill_result, \
-                f"Mismatch for split_at_indices({text!r}, {indices}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for split_at_indices({text!r}, {indices}): MCP={mcp_result}, Skill={skill_result}"
 
-    def test_extract_between_markers_consistency(self):
+    def test_extract_between_markers_wrapper(self):
         """Verify extract_between_markers returns identical results."""
         test_cases = [
             ("start[content]end", "[", "]", 1),
@@ -146,9 +154,9 @@ class TestSplittingConsistency:
             mcp_result = mcp_extract_between_markers(text, start_marker, end_marker, occurrence)
             skill_result = skill_extract_between_markers(text, start_marker, end_marker, occurrence)
             assert mcp_result == skill_result, \
-                f"Mismatch for extract_between_markers({text!r}, {start_marker!r}, {end_marker!r}, {occurrence}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for extract_between_markers({text!r}, {start_marker!r}, {end_marker!r}, {occurrence}): MCP={mcp_result}, Skill={skill_result}"
 
-    def test_extract_substrings_consistency(self):
+    def test_extract_substrings_wrapper(self):
         """Verify extract_substrings returns identical results."""
         test_cases = [
             ("hello world", [{"start": 0, "end": 5}]),
@@ -162,13 +170,13 @@ class TestSplittingConsistency:
             mcp_result = mcp_extract_substrings(text, ranges)
             skill_result = skill_extract_substrings(text, ranges)
             assert mcp_result == skill_result, \
-                f"Mismatch for extract_substrings({text!r}, {ranges}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for extract_substrings({text!r}, {ranges}): MCP={mcp_result}, Skill={skill_result}"
 
 
-class TestModificationConsistency:
+class TestModificationWrappers:
     """Test consistency of modification operations."""
 
-    def test_insert_at_index_consistency(self):
+    def test_insert_at_index_wrapper(self):
         """Verify insert_at_index returns identical results."""
         test_cases = [
             ("hello world", 5, ","),
@@ -182,9 +190,9 @@ class TestModificationConsistency:
             mcp_result = mcp_insert_at_index(text, index, insertion)
             skill_result = skill_insert_at_index(text, index, insertion)
             assert mcp_result == skill_result, \
-                f"Mismatch for insert_at_index({text!r}, {index}, {insertion!r}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for insert_at_index({text!r}, {index}, {insertion!r}): MCP={mcp_result}, Skill={skill_result}"
 
-    def test_delete_range_consistency(self):
+    def test_delete_range_wrapper(self):
         """Verify delete_range returns identical results."""
         test_cases = [
             ("hello world", 5, 11),
@@ -197,9 +205,9 @@ class TestModificationConsistency:
             mcp_result = mcp_delete_range(text, start, end)
             skill_result = skill_delete_range(text, start, end)
             assert mcp_result == skill_result, \
-                f"Mismatch for delete_range({text!r}, {start}, {end}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for delete_range({text!r}, {start}, {end}): MCP={mcp_result}, Skill={skill_result}"
 
-    def test_replace_range_consistency(self):
+    def test_replace_range_wrapper(self):
         """Verify replace_range returns identical results."""
         test_cases = [
             ("hello world", 6, 11, "Python"),
@@ -212,13 +220,13 @@ class TestModificationConsistency:
             mcp_result = mcp_replace_range(text, start, end, replacement)
             skill_result = skill_replace_range(text, start, end, replacement)
             assert mcp_result == skill_result, \
-                f"Mismatch for replace_range({text!r}, {start}, {end}, {replacement!r}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for replace_range({text!r}, {start}, {end}, {replacement!r}): MCP={mcp_result}, Skill={skill_result}"
 
 
-class TestUtilityConsistency:
+class TestUtilityWrappers:
     """Test consistency of utility operations."""
 
-    def test_count_chars_consistency(self):
+    def test_count_chars_wrapper(self):
         """Verify count_chars returns identical results."""
         test_cases = [
             "hello world",
@@ -234,13 +242,13 @@ class TestUtilityConsistency:
             mcp_result = mcp_count_chars(text)
             skill_result = skill_count_chars(text)
             assert mcp_result == skill_result, \
-                f"Mismatch for count_chars({text!r}): MCP={mcp_result}, Skill={skill_result}"
+                f"MCP wrapper mismatch for count_chars({text!r}): MCP={mcp_result}, Skill={skill_result}"
 
 
 class TestEdgeCases:
     """Test consistency on edge cases."""
 
-    def test_unicode_consistency(self):
+    def test_unicode_wrapper(self):
         """Verify both implementations handle Unicode identically."""
         text = "Hello 世界 🌍"
 
@@ -254,7 +262,7 @@ class TestEdgeCases:
         assert mcp_extract_substrings(text, [{"start": 0, "end": 5}]) == \
                skill_extract_substrings(text, [{"start": 0, "end": 5}])
 
-    def test_empty_string_consistency(self):
+    def test_empty_string_wrapper(self):
         """Verify both implementations handle empty strings identically."""
         text = ""
 
@@ -264,7 +272,7 @@ class TestEdgeCases:
         assert mcp_split_at_indices(text, []) == skill_split_at_indices(text, [])
         assert mcp_count_chars(text) == skill_count_chars(text)
 
-    def test_negative_indices_consistency(self):
+    def test_negative_indices_wrapper(self):
         """Verify both implementations handle negative indices identically."""
         text = "hello world"
 
