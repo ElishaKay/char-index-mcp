@@ -75,9 +75,9 @@ python .claude/skills/char-index-skill/scripts/char_ops.py count \
 ```
 
 **Skill Features:**
-- ✅ Lightweight (~5KB, <5k tokens when loaded)
+- ✅ Ultra-lightweight (~3KB, ~800 tokens when loaded)
 - ✅ 11 operations covering all use cases
-- ✅ Comprehensive documentation and examples
+- ✅ Quick reference + detailed workflows in separate files
 - ✅ Works offline, no external dependencies
 - ✅ JSON output for easy parsing
 
