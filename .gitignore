@@ -23,6 +23,7 @@ build/
 .uv/
 
 # Claude Code
-.claude/
+.claude/*
+!.claude/skills/
 settings.local.json
 .mypy_cache/

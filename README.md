@@ -1,6 +1,10 @@
 # char-index-mcp
 
-A Model Context Protocol (MCP) server providing **character-level index-based string manipulation**. Perfect for test code generation where precise character positioning matters.
+A **character-level index-based string manipulation** tool available as both:
+- **Claude Skill** - Lightweight, context-efficient skill for Claude Code
+- **MCP Server** - Model Context Protocol server for broader integration
+
+Perfect for test code generation where precise character positioning matters.
 
 [![smithery badge](https://smithery.ai/badge/char-index-mcp)](https://smithery.ai/server/char-index-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -39,7 +43,56 @@ LLMs generate text token-by-token and struggle with exact character counting. Wh
 
 ## 🚀 Installation
 
-### Option 1: Using uvx (Recommended)
+### Option A: Claude Skill (Recommended for Claude Code)
+
+The **Claude Skill** is the most lightweight and context-efficient way to use these tools in Claude Code.
+
+#### Installation
+
+1. Clone this repository:
+```bash
+git clone https://github.com/agent-hanju/char-index-mcp.git
+cd char-index-mcp
+```
+
+2. The skill is already included in `.claude/skills/char-index-skill/`
+
+3. Start using it in Claude Code! The skill will be automatically available when needed.
+
+#### Usage
+
+Claude will automatically invoke the skill when you need character-level string operations. You can also explicitly reference operations:
+
+```bash
+# All operations are available via the helper script
+python .claude/skills/char-index-skill/scripts/char_ops.py <command> [options]
+
+# Examples:
+python .claude/skills/char-index-skill/scripts/char_ops.py find-nth-char \
+  --text "hello world" --char "l" --n 3
+
+python .claude/skills/char-index-skill/scripts/char_ops.py count \
+  --text "test string"
+```
+
+**Skill Features:**
+- ✅ Lightweight (~5KB, <5k tokens when loaded)
+- ✅ 12 operations covering all use cases
+- ✅ Comprehensive documentation and examples
+- ✅ Works offline, no external dependencies
+- ✅ JSON output for easy parsing
+
+See [`.claude/skills/char-index-skill/SKILL.md`](.claude/skills/char-index-skill/SKILL.md) for complete documentation.
+
+---
+
+### Option B: MCP Server (For External Integrations)
+
+The **MCP Server** provides the same 12 operations as protocol-level tools for integration with Claude Desktop, Cursor, and other MCP clients.
+
+#### Installation
+
+##### Option 1: Using uvx (Recommended)
 
 No installation required! Just configure and run:
 
@@ -48,13 +101,13 @@ No installation required! Just configure and run:
 uvx char-index-mcp --help
 ```
 
-### Option 2: From PyPI
+##### Option 2: From PyPI
 
 ```bash
 pip install char-index-mcp
 ```
 
-### Option 3: From Source
+##### Option 3: From Source
 
 ```bash
 git clone https://github.com/agent-hanju/char-index-mcp.git
@@ -62,7 +115,7 @@ cd char-index-mcp
 pip install -e .
 ```
 
-## 🔧 Configuration
+#### MCP Server Configuration
 
 ### Claude Desktop
 
